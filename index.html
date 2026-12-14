@@ -1,205 +1,402 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MiniC Compiler - Web IDE</title>
-  <style>
-    :root {
-      --bg: #0d1117;
-      --bg-secondary: #161b22;
-      --fg: #e6edf3;
-      --fg-muted: #8b949e;
-      --accent: #58a6ff;
-      --accent-hover: #79b8ff;
-      --success: #3fb950;
-      --error: #f85149;
-      --warning: #d29922;
-      --border: #30363d;
-      --editor-bg: #0d1117;
-      --phase-bg: #161b22;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'JetBrains Mono', 'Fira Code', 'Monaco', monospace;
-      background: var(--bg);
-      color: var(--fg);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-    header {
-      background: var(--bg-secondary);
-      border-bottom: 1px solid var(--border);
-      padding: 1rem 2rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    header h1 { font-size: 1.25rem; font-weight: 600; }
-    .toolbar { display: flex; gap: 0.5rem; }
-    .btn {
-      background: var(--accent);
-      color: var(--bg);
-      border: none;
-      padding: 0.5rem 1rem;
-      border-radius: 6px;
-      font-family: inherit;
-      font-size: 0.875rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.15s;
-    }
-    .btn:hover { background: var(--accent-hover); }
-    .btn:disabled { background: var(--border); color: var(--fg-muted); cursor: not-allowed; }
-    .btn.secondary { background: var(--bg); color: var(--fg); border: 1px solid var(--border); }
-    .btn.secondary:hover { background: var(--bg-secondary); }
-    .btn.danger { background: var(--error); }
-    .btn.danger:hover { background: #ff7b72; }
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MiniC Compiler - Web IDE</title>
+    <style>
+      :root {
+        --bg: #0d1117;
+        --bg-secondary: #161b22;
+        --fg: #e6edf3;
+        --fg-muted: #8b949e;
+        --accent: #58a6ff;
+        --accent-hover: #79b8ff;
+        --success: #3fb950;
+        --error: #f85149;
+        --warning: #d29922;
+        --border: #30363d;
+        --editor-bg: #0d1117;
+        --phase-bg: #161b22;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: 'JetBrains Mono', 'Fira Code', 'Monaco', monospace;
+        background: var(--bg);
+        color: var(--fg);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+      header {
+        background: var(--bg-secondary);
+        border-bottom: 1px solid var(--border);
+        padding: 1rem 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      header h1 {
+        font-size: 1.25rem;
+        font-weight: 600;
+      }
+      .toolbar {
+        display: flex;
+        gap: 0.5rem;
+      }
+      .btn {
+        background: var(--accent);
+        color: var(--bg);
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        font-family: inherit;
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.15s;
+      }
+      .btn:hover {
+        background: var(--accent-hover);
+      }
+      .btn:disabled {
+        background: var(--border);
+        color: var(--fg-muted);
+        cursor: not-allowed;
+      }
+      .btn.secondary {
+        background: var(--bg);
+        color: var(--fg);
+        border: 1px solid var(--border);
+      }
+      .btn.secondary:hover {
+        background: var(--bg-secondary);
+      }
+      .btn.danger {
+        background: var(--error);
+      }
+      .btn.danger:hover {
+        background: #ff7b72;
+      }
 
-    main { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; padding: 1rem; min-height: 0; }
-    .panel { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; display: flex; flex-direction: column; min-height: 0; }
-    .panel-header { padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); font-weight: 600; font-size: 0.875rem; display: flex; justify-content: space-between; align-items: center; }
-    .panel-header .status { font-size: 0.75rem; padding: 0.125rem 0.5rem; border-radius: 999px; font-weight: 500; }
-    .status.success { background: rgba(63,185,80,0.15); color: var(--success); }
-    .status.error { background: rgba(248,81,73,0.15); color: var(--error); }
-    .status.pending { background: rgba(210,153,34,0.15); color: var(--warning); }
+      main {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        padding: 1rem;
+        min-height: 0;
+      }
+      .panel {
+        background: var(--bg-secondary);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+      .panel-header {
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid var(--border);
+        font-weight: 600;
+        font-size: 0.875rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .panel-header .status {
+        font-size: 0.75rem;
+        padding: 0.125rem 0.5rem;
+        border-radius: 999px;
+        font-weight: 500;
+      }
+      .status.success {
+        background: rgba(63, 185, 80, 0.15);
+        color: var(--success);
+      }
+      .status.error {
+        background: rgba(248, 81, 73, 0.15);
+        color: var(--error);
+      }
+      .status.pending {
+        background: rgba(210, 153, 34, 0.15);
+        color: var(--warning);
+      }
 
-    .editor { flex: 1; padding: 1rem; font-family: inherit; font-size: 0.875rem; line-height: 1.6; background: var(--editor-bg); border: none; outline: none; resize: none; color: var(--fg); }
-    .editor::placeholder { color: var(--fg-muted); }
+      .editor {
+        flex: 1;
+        padding: 1rem;
+        font-family: inherit;
+        font-size: 0.875rem;
+        line-height: 1.6;
+        background: var(--editor-bg);
+        border: none;
+        outline: none;
+        resize: none;
+        color: var(--fg);
+      }
+      .editor::placeholder {
+        color: var(--fg-muted);
+      }
 
-    .phase-tabs { display: flex; gap: 0.25rem; padding: 0.5rem 1rem 0; border-bottom: 1px solid var(--border); overflow-x: auto; }
-    .phase-tab { background: transparent; border: none; color: var(--fg-muted); padding: 0.5rem 0.75rem; border-radius: 6px; font-family: inherit; font-size: 0.75rem; font-weight: 500; cursor: pointer; white-space: nowrap; transition: all 0.15s; }
-    .phase-tab:hover { background: var(--bg); color: var(--fg); }
-    .phase-tab.active { background: var(--accent); color: var(--bg); }
-    .phase-content { flex: 1; padding: 1rem; overflow: auto; font-size: 0.8rem; line-height: 1.7; white-space: pre-wrap; word-break: break-word; }
-    .phase-pane { display: none; }
-    .phase-pane.active { display: block; animation: fadeIn 0.15s ease; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-
-    .error-list { display: flex; flex-direction: column; gap: 0.5rem; }
-    .error-item { background: rgba(248,81,73,0.1); border: 1px solid var(--error); border-radius: 6px; padding: 0.75rem; }
-    .error-item .phase { font-size: 0.7rem; font-weight: 600; color: var(--error); text-transform: uppercase; letter-spacing: 0.05em; }
-    .error-item .message { margin-top: 0.25rem; }
-    .error-item .location { font-size: 0.7rem; color: var(--fg-muted); margin-top: 0.25rem; }
-
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 0.5rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
-    .stat { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 0.5rem; text-align: center; }
-    .stat-label { font-size: 0.65rem; color: var(--fg-muted); text-transform: uppercase; letter-spacing: 0.05em; }
-    .stat-value { font-size: 1rem; font-weight: 600; color: var(--accent); margin-top: 0.25rem; }
-
-    .sample-select { background: var(--bg); border: 1px solid var(--border); color: var(--fg); padding: 0.5rem; border-radius: 6px; font-family: inherit; font-size: 0.8rem; width: 100%; }
-
-    @media (max-width: 900px) {
-      main { grid-template-columns: 1fr; }
-    }
-  </style>
-</head>
-<body>
-  <header>
-    <h1>MiniC Compiler</h1>
-    <div class="toolbar">
-      <select id="sampleSelect" class="sample-select"></select>
-      <button id="compileBtn" class="btn">Compile</button>
-      <button id="clearBtn" class="btn secondary">Clear</button>
-    </div>
-  </header>
-
-  <main>
-    <section class="panel">
-      <div class="panel-header">
-        <span>Source Code</span>
-        <span id="sourceStatus" class="status pending">Ready</span>
-      </div>
-      <textarea id="editor" class="editor" placeholder="Enter C code here...&#10;&#10;int main() {&#10;    int a = 10;&#10;    int b = 20;&#10;    return a + b;&#10;}"></textarea>
-    </section>
-
-    <section class="panel">
-      <div class="panel-header">
-        <span>Compiler Pipeline</span>
-        <span id="compileStatus" class="status pending">Not compiled</span>
-      </div>
-      <div class="phase-tabs" id="phaseTabs"></div>
-      <div class="phase-content" id="phaseContent"></div>
-    </section>
-  </main>
-
-  <script>
-    // Load the compiler (we'll bundle it for browser)
-    window.MiniC = null;
-    let compilerLoaded = false;
-
-    async function loadCompiler() {
-      if (compilerLoaded) return;
-      try {
-        // Fetch the compiler.js and execute it in global scope to trigger UMD
-        const response = await fetch('./compiler.js');
-        const code = await response.text();
-
-        // Execute the UMD wrapper directly in global scope
-        // This will assign MiniC to window.MiniC via the UMD pattern
-        const script = document.createElement('script');
-        script.textContent = code;
-        document.head.appendChild(script);
-        document.head.removeChild(script);
-
-        if (window.MiniC) {
-          compilerLoaded = true;
-          console.log('MiniC loaded via UMD:', typeof window.MiniC);
-          return;
+      .phase-tabs {
+        display: flex;
+        gap: 0.25rem;
+        padding: 0.5rem 1rem 0;
+        border-bottom: 1px solid var(--border);
+        overflow-x: auto;
+      }
+      .phase-tab {
+        background: transparent;
+        border: none;
+        color: var(--fg-muted);
+        padding: 0.5rem 0.75rem;
+        border-radius: 6px;
+        font-family: inherit;
+        font-size: 0.75rem;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: all 0.15s;
+      }
+      .phase-tab:hover {
+        background: var(--bg);
+        color: var(--fg);
+      }
+      .phase-tab.active {
+        background: var(--accent);
+        color: var(--bg);
+      }
+      .phase-content {
+        flex: 1;
+        padding: 1rem;
+        overflow: auto;
+        font-size: 0.8rem;
+        line-height: 1.7;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      .phase-pane {
+        display: none;
+      }
+      .phase-pane.active {
+        display: block;
+        animation: fadeIn 0.15s ease;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(4px);
         }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
 
-        // Fallback: if UMD didn't work, try the module wrapper approach
-        console.log('UMD fallback, trying module wrapper...');
-        const globalThis = window;
-        const module = { exports: {} };
-        const exports = module.exports;
+      .error-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+      .error-item {
+        background: rgba(248, 81, 73, 0.1);
+        border: 1px solid var(--error);
+        border-radius: 6px;
+        padding: 0.75rem;
+      }
+      .error-item .phase {
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: var(--error);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      .error-item .message {
+        margin-top: 0.25rem;
+      }
+      .error-item .location {
+        font-size: 0.7rem;
+        color: var(--fg-muted);
+        margin-top: 0.25rem;
+      }
 
-        const fn = new Function('module', 'exports', 'root', 'factory', `
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 0.5rem;
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border);
+      }
+      .stat {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 0.5rem;
+        text-align: center;
+      }
+      .stat-label {
+        font-size: 0.65rem;
+        color: var(--fg-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      .stat-value {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--accent);
+        margin-top: 0.25rem;
+      }
+
+      .sample-select {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        color: var(--fg);
+        padding: 0.5rem;
+        border-radius: 6px;
+        font-family: inherit;
+        font-size: 0.8rem;
+        width: 100%;
+      }
+
+      @media (max-width: 900px) {
+        main {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>MiniC Compiler</h1>
+      <div class="toolbar">
+        <select id="sampleSelect" class="sample-select"></select>
+        <button id="compileBtn" class="btn">Compile</button>
+        <button id="clearBtn" class="btn secondary">Clear</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="panel">
+        <div class="panel-header">
+          <span>Source Code</span>
+          <span id="sourceStatus" class="status pending">Ready</span>
+        </div>
+        <textarea
+          id="editor"
+          class="editor"
+          placeholder="Enter C code here...&#10;&#10;int main() {&#10;    int a = 10;&#10;    int b = 20;&#10;    return a + b;&#10;}"
+        ></textarea>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <span>Compiler Pipeline</span>
+          <span id="compileStatus" class="status pending">Not compiled</span>
+        </div>
+        <div class="phase-tabs" id="phaseTabs"></div>
+        <div class="phase-content" id="phaseContent"></div>
+      </section>
+    </main>
+
+    <script>
+      // Load the compiler (we'll bundle it for browser)
+      window.MiniC = null;
+      let compilerLoaded = false;
+
+      async function loadCompiler() {
+        if (compilerLoaded) return;
+        try {
+          // Fetch the compiler.js and execute it in global scope to trigger UMD
+          const response = await fetch('./compiler.js');
+          const code = await response.text();
+
+          // Execute the UMD wrapper directly in global scope
+          // This will assign MiniC to window.MiniC via the UMD pattern
+          const script = document.createElement('script');
+          script.textContent = code;
+          document.head.appendChild(script);
+          document.head.removeChild(script);
+
+          if (window.MiniC) {
+            compilerLoaded = true;
+            console.log('MiniC loaded via UMD:', typeof window.MiniC);
+            return;
+          }
+
+          // Fallback: if UMD didn't work, try the module wrapper approach
+          console.log('UMD fallback, trying module wrapper...');
+          const globalThis = window;
+          const module = { exports: {} };
+          const exports = module.exports;
+
+          const fn = new Function(
+            'module',
+            'exports',
+            'root',
+            'factory',
+            `
           ${code}
           // Call the factory and assign to root
           const result = factory();
           if (root) root.MiniC = result;
           return result;
-        `);
-        const result = fn(module, exports, globalThis, () => {});
-        window.MiniC = result;
-        compilerLoaded = true;
-      } catch (e) {
-        console.error('Failed to load compiler:', e);
-        // Final fallback: direct eval
-        try {
-          const response = await fetch('./compiler.js');
-          const code = await response.text();
-          eval(code);
-          if (window.MiniC) {
-            compilerLoaded = true;
+        `
+          );
+          const result = fn(module, exports, globalThis, () => {});
+          window.MiniC = result;
+          compilerLoaded = true;
+        } catch (e) {
+          console.error('Failed to load compiler:', e);
+          // Final fallback: direct eval
+          try {
+            const response = await fetch('./compiler.js');
+            const code = await response.text();
+            eval(code);
+            if (window.MiniC) {
+              compilerLoaded = true;
+            }
+          } catch (e2) {
+            console.error('All loading methods failed:', e2);
           }
-        } catch (e2) {
-          console.error('All loading methods failed:', e2);
         }
       }
-    }
 
-    const samples = [
-      { name: 'Hello World', code: `int main() {
+      const samples = [
+        {
+          name: 'Hello World',
+          code: `int main() {
     return 0;
-}` },
-      { name: 'Arithmetic', code: `int main() {
+}`,
+        },
+        {
+          name: 'Arithmetic',
+          code: `int main() {
     int a = 10;
     int b = 20;
     int c = a + b * 2;
     return c;
-}` },
-      { name: 'Function (Factorial)', code: `int factorial(int n) {
+}`,
+        },
+        {
+          name: 'Function (Factorial)',
+          code: `int factorial(int n) {
     if (n <= 1) return 1;
     return n * factorial(n - 1);
 }
 
 int main() {
     return factorial(5);
-}` },
-      { name: 'Loop', code: `int main() {
+}`,
+        },
+        {
+          name: 'Loop',
+          code: `int main() {
     int sum = 0;
     int i = 0;
     while (i < 10) {
@@ -207,8 +404,11 @@ int main() {
         i = i + 1;
     }
     return sum;
-}` },
-      { name: 'Struct', code: `struct Point {
+}`,
+        },
+        {
+          name: 'Struct',
+          code: `struct Point {
     int x;
     int y;
 };
@@ -218,8 +418,11 @@ int main() {
     p.x = 3;
     p.y = 4;
     return p.x + p.y;
-}` },
-      { name: 'Array', code: `int main() {
+}`,
+        },
+        {
+          name: 'Array',
+          code: `int main() {
     int arr[5];
     int i = 0;
     int sum = 0;
@@ -229,92 +432,99 @@ int main() {
         i = i + 1;
     }
     return sum;
-}` },
-      { name: 'Pointer', code: `int main() {
+}`,
+        },
+        {
+          name: 'Pointer',
+          code: `int main() {
     int x = 10;
     int* p = &x;
     int y = *p;
     return y;
-}` },
-      { name: 'If-Else', code: `int max(int a, int b) {
+}`,
+        },
+        {
+          name: 'If-Else',
+          code: `int max(int a, int b) {
     if (a > b) return a;
     else return b;
 }
 
 int main() {
     return max(15, 27);
-}` },
-    ];
-
-    const editor = document.getElementById('editor');
-    const compileBtn = document.getElementById('compileBtn');
-    const clearBtn = document.getElementById('clearBtn');
-    const sampleSelect = document.getElementById('sampleSelect');
-    const phaseTabs = document.getElementById('phaseTabs');
-    const phaseContent = document.getElementById('phaseContent');
-    const sourceStatus = document.getElementById('sourceStatus');
-    const compileStatus = document.getElementById('compileStatus');
-
-    // Populate samples
-    samples.forEach((s, i) => {
-      const opt = document.createElement('option');
-      opt.value = i;
-      opt.textContent = s.name;
-      sampleSelect.appendChild(opt);
-    });
-
-    let lastResult = null;
-
-    function formatPhaseName(phase) {
-      const names = {
-        lexical: 'Lexical Analysis',
-        syntax: 'Syntax Analysis',
-        semantic: 'Semantic Analysis',
-        intermediate: 'TAC (IR)',
-        optimization: 'Optimization',
-        target: 'Code Generation'
-      };
-      return names[phase] || phase;
-    }
-
-    function escapeHtml(text) {
-      const div = document.createElement('div');
-      div.textContent = text;
-      return div.innerHTML;
-    }
-
-    function renderPhaseContent(result) {
-      phaseTabs.innerHTML = '';
-      phaseContent.innerHTML = '';
-
-      const phases = [
-        { key: 'lexical', label: 'Lexer' },
-        { key: 'syntax', label: 'Parser' },
-        { key: 'semantic', label: 'Semantic' },
-        { key: 'intermediate', label: 'TAC' },
-        { key: 'optimization', label: 'Optimize' },
-        { key: 'target', label: 'Assembly' }
+}`,
+        },
       ];
 
-      phases.forEach((phase, idx) => {
-        const tab = document.createElement('button');
-        tab.className = 'phase-tab' + (idx === 0 ? ' active' : '');
-        tab.textContent = phase.label;
-        tab.dataset.phase = phase.key;
-        tab.addEventListener('click', () => switchPhase(phase.key));
-        phaseTabs.appendChild(tab);
+      const editor = document.getElementById('editor');
+      const compileBtn = document.getElementById('compileBtn');
+      const clearBtn = document.getElementById('clearBtn');
+      const sampleSelect = document.getElementById('sampleSelect');
+      const phaseTabs = document.getElementById('phaseTabs');
+      const phaseContent = document.getElementById('phaseContent');
+      const sourceStatus = document.getElementById('sourceStatus');
+      const compileStatus = document.getElementById('compileStatus');
 
-        const pane = document.createElement('div');
-        pane.className = 'phase-pane' + (idx === 0 ? ' active' : '');
-        pane.id = `pane-${phase.key}`;
-        pane.dataset.phase = phase.key;
-        phaseContent.appendChild(pane);
+      // Populate samples
+      samples.forEach((s, i) => {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = s.name;
+        sampleSelect.appendChild(opt);
       });
 
-      // Fill each pane
-      if (result.phases.lexical) {
-        const lex = result.phases.lexical;
-        document.getElementById('pane-lexical').innerHTML = `
+      let lastResult = null;
+
+      function formatPhaseName(phase) {
+        const names = {
+          lexical: 'Lexical Analysis',
+          syntax: 'Syntax Analysis',
+          semantic: 'Semantic Analysis',
+          intermediate: 'TAC (IR)',
+          optimization: 'Optimization',
+          target: 'Code Generation',
+        };
+        return names[phase] || phase;
+      }
+
+      function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+      }
+
+      function renderPhaseContent(result) {
+        phaseTabs.innerHTML = '';
+        phaseContent.innerHTML = '';
+
+        const phases = [
+          { key: 'lexical', label: 'Lexer' },
+          { key: 'syntax', label: 'Parser' },
+          { key: 'semantic', label: 'Semantic' },
+          { key: 'intermediate', label: 'TAC' },
+          { key: 'optimization', label: 'Optimize' },
+          { key: 'target', label: 'Assembly' },
+        ];
+
+        phases.forEach((phase, idx) => {
+          const tab = document.createElement('button');
+          tab.className = 'phase-tab' + (idx === 0 ? ' active' : '');
+          tab.textContent = phase.label;
+          tab.dataset.phase = phase.key;
+          tab.addEventListener('click', () => switchPhase(phase.key));
+          phaseTabs.appendChild(tab);
+
+          const pane = document.createElement('div');
+          pane.className = 'phase-pane' + (idx === 0 ? ' active' : '');
+          pane.id = `pane-${phase.key}`;
+          pane.dataset.phase = phase.key;
+          phaseContent.appendChild(pane);
+        });
+
+        // Fill each pane
+        if (result.phases.lexical) {
+          const lex = result.phases.lexical;
+          document.getElementById('pane-lexical').innerHTML = `
           <strong>Tokens:</strong> ${lex.tokenStream?.length || 0}<br>
           <strong>Identifiers:</strong> ${lex.identifierTable?.length || 0}<br>
           <strong>Keywords:</strong> ${lex.keywordTable?.length || 0}<br>
@@ -322,39 +532,39 @@ int main() {
           <strong>Token Stream:</strong><br>
           ${(lex.tokenStream || []).map(t => escapeHtml(t.text)).join('<br>')}
         `;
-      }
+        }
 
-      if (result.phases.syntax) {
-        const syn = result.phases.syntax;
-        document.getElementById('pane-syntax').innerHTML = `
+        if (result.phases.syntax) {
+          const syn = result.phases.syntax;
+          document.getElementById('pane-syntax').innerHTML = `
           <strong>AST Nodes:</strong> ${syn.nodeCount || 0}<br><br>
           <strong>AST (JSON):</strong><br>
           <pre style="font-size:0.7rem;white-space:pre-wrap;">${escapeHtml(JSON.stringify(syn.ast, null, 2))}</pre>
         `;
-      }
+        }
 
-      if (result.phases.semantic) {
-        const sem = result.phases.semantic;
-        document.getElementById('pane-semantic').innerHTML = `
+        if (result.phases.semantic) {
+          const sem = result.phases.semantic;
+          document.getElementById('pane-semantic').innerHTML = `
           <strong>Errors:</strong> ${sem.errors?.length || 0}<br>
           <strong>Warnings:</strong> ${sem.warnings?.length || 0}<br>
           <strong>Conversions:</strong> ${sem.conversions?.length || 0}<br><br>
           <strong>Symbol Table:</strong><br>
           <pre style="font-size:0.7rem;white-space:pre-wrap;">${escapeHtml(JSON.stringify(sem.globalScope, null, 2))}</pre>
         `;
-      }
+        }
 
-      if (result.phases.intermediate) {
-        const ir = result.phases.intermediate;
-        document.getElementById('pane-intermediate').innerHTML = `
+        if (result.phases.intermediate) {
+          const ir = result.phases.intermediate;
+          document.getElementById('pane-intermediate').innerHTML = `
           <strong>Instructions:</strong> ${ir.code?.length || 0}<br><br>
           ${(ir.code || []).map(c => escapeHtml(c.text)).join('<br>')}
         `;
-      }
+        }
 
-      if (result.phases.optimization) {
-        const opt = result.phases.optimization;
-        document.getElementById('pane-optimization').innerHTML = `
+        if (result.phases.optimization) {
+          const opt = result.phases.optimization;
+          document.getElementById('pane-optimization').innerHTML = `
           <strong>Total Optimizations:</strong> ${opt.totalOptimizations || 0}<br>
           <strong>Stats:</strong> ${JSON.stringify(opt.stats)}<br><br>
           <strong>Optimized Code:</strong><br>
@@ -362,119 +572,127 @@ int main() {
           <strong>Optimization Log:</strong><br>
           ${(opt.log || []).map(l => escapeHtml(`[${l.pass}] ${l.before} → ${l.after}`)).join('<br>')}
         `;
-      }
+        }
 
-      if (result.phases.target) {
-        const tgt = result.phases.target;
-        document.getElementById('pane-target').innerHTML = `
+        if (result.phases.target) {
+          const tgt = result.phases.target;
+          document.getElementById('pane-target').innerHTML = `
           <strong>Instructions:</strong> ${tgt.instructions?.length || 0}<br><br>
           ${(tgt.instructions || []).map(i => escapeHtml(i.text)).join('<br>')}
         `;
+        }
       }
-    }
 
-    function switchPhase(key) {
-      document.querySelectorAll('.phase-tab').forEach(t => t.classList.toggle('active', t.dataset.phase === key));
-      document.querySelectorAll('.phase-pane').forEach(p => p.classList.toggle('active', p.dataset.phase === key));
-    }
+      function switchPhase(key) {
+        document
+          .querySelectorAll('.phase-tab')
+          .forEach(t => t.classList.toggle('active', t.dataset.phase === key));
+        document
+          .querySelectorAll('.phase-pane')
+          .forEach(p => p.classList.toggle('active', p.dataset.phase === key));
+      }
 
-    function renderErrors(errors) {
-      if (!errors.length) return '';
-      return errors.map(e => `
+      function renderErrors(errors) {
+        if (!errors.length) return '';
+        return errors
+          .map(
+            e => `
         <div class="error-item">
           <div class="phase">${e.phase}</div>
           <div class="message">${escapeHtml(e.message)}</div>
           <div class="location">Line ${e.line}, Column ${e.column}</div>
         </div>
-      `).join('');
-    }
+      `
+          )
+          .join('');
+      }
 
-    function updateStats(result) {
-      // Stats shown in phase panes already
-    }
+      function updateStats(result) {
+        // Stats shown in phase panes already
+      }
 
-    async function compile() {
-      console.log('compile() called');
-      if (!compilerLoaded) {
+      async function compile() {
+        console.log('compile() called');
+        if (!compilerLoaded) {
+          compileBtn.disabled = true;
+          compileBtn.textContent = 'Loading...';
+          await loadCompiler();
+          compileBtn.disabled = false;
+          compileBtn.textContent = 'Compile';
+        }
+
+        const source = editor.value;
+        console.log('Source:', source);
+        if (!source.trim()) return;
+
         compileBtn.disabled = true;
-        compileBtn.textContent = 'Loading...';
-        await loadCompiler();
+        compileBtn.textContent = 'Compiling...';
+        compileStatus.textContent = 'Compiling...';
+        compileStatus.className = 'status pending';
+
+        try {
+          const result = MiniC.compile(source);
+          console.log('Compile result:', result.success, Object.keys(result.phases));
+          lastResult = result;
+
+          if (result.success) {
+            compileStatus.textContent = 'Success';
+            compileStatus.className = 'status success';
+            sourceStatus.textContent = 'Valid';
+            sourceStatus.className = 'status success';
+          } else {
+            compileStatus.textContent = 'Errors';
+            compileStatus.className = 'status error';
+            sourceStatus.textContent = 'Invalid';
+            sourceStatus.className = 'status error';
+          }
+
+          renderPhaseContent(result);
+          console.log('renderPhaseContent called');
+        } catch (e) {
+          compileStatus.textContent = 'Exception';
+          compileStatus.className = 'status error';
+          phaseContent.innerHTML = `<div class="error-item"><div class="phase">Runtime</div><div class="message">${escapeHtml(e.message)}</div></div>`;
+        }
+
         compileBtn.disabled = false;
         compileBtn.textContent = 'Compile';
       }
 
-      const source = editor.value;
-      console.log('Source:', source);
-      if (!source.trim()) return;
+      function clearEditor() {
+        editor.value = '';
+        phaseTabs.innerHTML = '';
+        phaseContent.innerHTML = '';
+        sourceStatus.textContent = 'Ready';
+        sourceStatus.className = 'status pending';
+        compileStatus.textContent = 'Not compiled';
+        compileStatus.className = 'status pending';
+        lastResult = null;
+      }
 
-      compileBtn.disabled = true;
-      compileBtn.textContent = 'Compiling...';
-      compileStatus.textContent = 'Compiling...';
-      compileStatus.className = 'status pending';
+      // Event listeners
+      compileBtn.addEventListener('click', compile);
+      clearBtn.addEventListener('click', clearEditor);
 
-      try {
-        const result = MiniC.compile(source);
-        console.log('Compile result:', result.success, Object.keys(result.phases));
-        lastResult = result;
-
-        if (result.success) {
-          compileStatus.textContent = 'Success';
-          compileStatus.className = 'status success';
-          sourceStatus.textContent = 'Valid';
-          sourceStatus.className = 'status success';
-        } else {
-          compileStatus.textContent = 'Errors';
-          compileStatus.className = 'status error';
-          sourceStatus.textContent = 'Invalid';
-          sourceStatus.className = 'status error';
+      sampleSelect.addEventListener('change', e => {
+        const idx = parseInt(e.target.value);
+        if (!isNaN(idx) && samples[idx]) {
+          editor.value = samples[idx].code;
+          compile();
         }
+      });
 
-        renderPhaseContent(result);
-        console.log('renderPhaseContent called');
-      } catch (e) {
-        compileStatus.textContent = 'Exception';
-        compileStatus.className = 'status error';
-        phaseContent.innerHTML = `<div class="error-item"><div class="phase">Runtime</div><div class="message">${escapeHtml(e.message)}</div></div>`;
-      }
+      // Load compiler on startup
+      loadCompiler().then(() => {
+        compileBtn.disabled = false;
+      });
 
-      compileBtn.disabled = false;
-      compileBtn.textContent = 'Compile';
-    }
-
-    function clearEditor() {
-      editor.value = '';
-      phaseTabs.innerHTML = '';
-      phaseContent.innerHTML = '';
-      sourceStatus.textContent = 'Ready';
-      sourceStatus.className = 'status pending';
-      compileStatus.textContent = 'Not compiled';
-      compileStatus.className = 'status pending';
-      lastResult = null;
-    }
-
-    // Event listeners
-    compileBtn.addEventListener('click', compile);
-    clearBtn.addEventListener('click', clearEditor);
-
-    sampleSelect.addEventListener('change', (e) => {
-      const idx = parseInt(e.target.value);
-      if (!isNaN(idx) && samples[idx]) {
-        editor.value = samples[idx].code;
-        compile();
-      }
-    });
-
-    // Load compiler on startup
-    loadCompiler().then(() => {
-      compileBtn.disabled = false;
-    });
-
-    // Auto-compile on sample select
-    editor.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-        compile();
-      }
-    });
-  </script>
-</body>
+      // Auto-compile on sample select
+      editor.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+          compile();
+        }
+      });
+    </script>
+  </body>
 </html>
