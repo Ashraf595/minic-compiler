@@ -1,0 +1,73 @@
+name: Bug Report
+description: Report a bug in MiniC compiler
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! Please fill out the details below.
+  - type: textarea
+    id: source
+    attributes:
+      label: C Source Code
+      description: Paste the minimal C program that triggers the bug
+      placeholder: |
+        int main() {
+            // code here
+        }
+      render: c
+    validations:
+      required: true
+  - type: dropdown
+    id: phase
+    attributes:
+      label: Compiler Phase Where Issue Occurs
+      description: Which phase tab in the IDE shows the problem?
+      options:
+        - Preprocessor (01)
+        - Lexer (02)
+        - Parser/AST (03)
+        - Semantic Analysis (04)
+        - IR/TAC Generation (05)
+        - Optimizer (06)
+        - Code Generator (07)
+        - Not sure / Multiple
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+      description: What should happen?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual Behavior
+      description: What actually happens? (error message, wrong output, crash, etc.)
+    validations:
+      required: true
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Environment
+      options:
+        - Chrome
+        - Firefox
+        - Edge
+        - Safari
+        - Node.js (via test suite)
+        - Other
+    validations:
+      required: true
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Checklist
+      options:
+        - label: I've checked SUPPORTED_FEATURES.md — this isn't a documented limitation
+          required: true
+        - label: I've tried the latest main branch
+          required: true

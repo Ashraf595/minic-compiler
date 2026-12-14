@@ -1,0 +1,50 @@
+name: Feature Request
+description: Suggest a new feature or improvement
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for suggesting a feature! Please describe what you'd like to see.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Feature Summary
+      description: Brief description of the feature
+    validations:
+      required: true
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Motivation / Use Case
+      description: Why is this needed? What problem does it solve?
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Compiler Phase (Lexer, Parser, Semantic, IR, Optimizer, Codegen)
+        - Web IDE (index.html)
+        - Test Suite
+        - Documentation
+        - CI/Tooling
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Detailed Design (Optional)
+      description: How should it work? Any implementation ideas?
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope Check
+      options:
+        - label: This feature is within the documented scope of MiniC (see SUPPORTED_FEATURES.md)
+          required: false
+        - label: This would require expanding the C subset (note in description)
+          required: false

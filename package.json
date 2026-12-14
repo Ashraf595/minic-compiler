@@ -1,0 +1,23 @@
+{
+  "name": "minic-compiler",
+  "version": "1.0.0",
+  "description": "MiniC - Web-based C compiler with 6-phase pipeline visualization",
+  "main": "compiler.js",
+  "scripts": {
+    "test": "node tests/run_tests.js",
+    "test:watch": "node --watch tests/run_tests.js",
+    "lint": "eslint . --ext .js",
+    "format": "prettier --write ."
+  },
+  "keywords": ["compiler", "c", "education", "lexer", "parser", "semantic-analysis", "ir", "optimizer", "codegen"],
+  "author": "Ashraf595",
+  "license": "MIT",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=16"
+  },
+  "devDependencies": {
+    "eslint": "^8.57.0",
+    "prettier": "^3.2.5"
+  }
+}
