@@ -217,12 +217,12 @@
       }
 
       // char literal
-      if (c === '\'') {
+      if (c === "'") {
         advance();
         let val = '';
         let closed = false;
         while (i < n) {
-          if (text[i] === '\'') {
+          if (text[i] === "'") {
             advance();
             closed = true;
             break;
@@ -763,10 +763,10 @@
         init = this.isTypeStart()
           ? this.parseDeclarationStmt(true)
           : makeNode('ExprStatement', {
-            expr: this.parseExpr(),
-            line: this.cur().line,
-            col: this.cur().col,
-          });
+              expr: this.parseExpr(),
+              line: this.cur().line,
+              col: this.cur().col,
+            });
       }
       if (init === null || init.type !== 'Declaration') this.expect('PUNCT', ';');
       let cond = null;
@@ -1259,210 +1259,210 @@
 
     analyzeStmt(node, scope) {
       switch (node.type) {
-      case 'CompoundStatement': {
-        const inner = new SymbolTable('block', scope);
-        node.scope = inner;
-        for (const s of node.children) this.analyzeStmt(s, inner);
-        break;
-      }
-      case 'Declaration':
-        this.declareVars(node, scope, false);
-        break;
-      case 'ExprStatement':
-        this.inferExprType(node.expr, scope);
-        break;
-      case 'IfStatement':
-        this.inferExprType(node.condition, scope);
-        this.analyzeStmt(node.thenBranch, scope);
-        if (node.elseBranch) this.analyzeStmt(node.elseBranch, scope);
-        break;
-      case 'WhileStatement':
-        this.inferExprType(node.condition, scope);
-        this.loopDepth++;
-        this.analyzeStmt(node.body, scope);
-        this.loopDepth--;
-        break;
-      case 'DoWhileStatement':
-        this.loopDepth++;
-        this.analyzeStmt(node.body, scope);
-        this.loopDepth--;
-        this.inferExprType(node.condition, scope);
-        break;
-      case 'ForStatement': {
-        const inner = new SymbolTable('for', scope);
-        node.scope = inner;
-        if (node.init) this.analyzeStmt(node.init, inner);
-        if (node.condition) this.inferExprType(node.condition, inner);
-        if (node.update) this.inferExprType(node.update, inner);
-        this.loopDepth++;
-        this.analyzeStmt(node.body, inner);
-        this.loopDepth--;
-        break;
-      }
-      case 'ReturnStatement': {
-        const rt = node.value ? this.inferExprType(node.value, scope) : 'void';
-        if (this.currentFn && rt && this.needsConversion(rt, this.currentFn.returnType)) {
-          this.conversions.push({
-            variable: '<return>',
-            from: rt,
-            to: this.currentFn.returnType,
-            line: node.line,
-            col: node.col,
-          });
+        case 'CompoundStatement': {
+          const inner = new SymbolTable('block', scope);
+          node.scope = inner;
+          for (const s of node.children) this.analyzeStmt(s, inner);
+          break;
         }
-        break;
-      }
-      case 'BreakStatement':
-        if (this.loopDepth === 0)
-          this.error('\'break\' statement not within a loop', node.line, node.col);
-        break;
-      case 'ContinueStatement':
-        if (this.loopDepth === 0)
-          this.error('\'continue\' statement not within a loop', node.line, node.col);
-        break;
-      case 'EmptyStatement':
-        break;
-      default:
-        this.inferExprType(node, scope);
+        case 'Declaration':
+          this.declareVars(node, scope, false);
+          break;
+        case 'ExprStatement':
+          this.inferExprType(node.expr, scope);
+          break;
+        case 'IfStatement':
+          this.inferExprType(node.condition, scope);
+          this.analyzeStmt(node.thenBranch, scope);
+          if (node.elseBranch) this.analyzeStmt(node.elseBranch, scope);
+          break;
+        case 'WhileStatement':
+          this.inferExprType(node.condition, scope);
+          this.loopDepth++;
+          this.analyzeStmt(node.body, scope);
+          this.loopDepth--;
+          break;
+        case 'DoWhileStatement':
+          this.loopDepth++;
+          this.analyzeStmt(node.body, scope);
+          this.loopDepth--;
+          this.inferExprType(node.condition, scope);
+          break;
+        case 'ForStatement': {
+          const inner = new SymbolTable('for', scope);
+          node.scope = inner;
+          if (node.init) this.analyzeStmt(node.init, inner);
+          if (node.condition) this.inferExprType(node.condition, inner);
+          if (node.update) this.inferExprType(node.update, inner);
+          this.loopDepth++;
+          this.analyzeStmt(node.body, inner);
+          this.loopDepth--;
+          break;
+        }
+        case 'ReturnStatement': {
+          const rt = node.value ? this.inferExprType(node.value, scope) : 'void';
+          if (this.currentFn && rt && this.needsConversion(rt, this.currentFn.returnType)) {
+            this.conversions.push({
+              variable: '<return>',
+              from: rt,
+              to: this.currentFn.returnType,
+              line: node.line,
+              col: node.col,
+            });
+          }
+          break;
+        }
+        case 'BreakStatement':
+          if (this.loopDepth === 0)
+            this.error("'break' statement not within a loop", node.line, node.col);
+          break;
+        case 'ContinueStatement':
+          if (this.loopDepth === 0)
+            this.error("'continue' statement not within a loop", node.line, node.col);
+          break;
+        case 'EmptyStatement':
+          break;
+        default:
+          this.inferExprType(node, scope);
       }
     }
 
     inferExprType(node, scope) {
       if (!node) return null;
       switch (node.type) {
-      case 'IntLiteral':
-        node.exprType = 'int';
-        return 'int';
-      case 'FloatLiteral':
-        node.exprType = 'float';
-        return 'float';
-      case 'CharLiteral':
-        node.exprType = 'char';
-        return 'char';
-      case 'StringLiteral':
-        node.exprType = 'char*';
-        return 'char*';
-      case 'Identifier': {
-        const sym = scope.resolve(node.name);
-        if (!sym) {
-          this.error(`Variable '${node.name}' is not declared`, node.line, node.col);
+        case 'IntLiteral':
           node.exprType = 'int';
           return 'int';
-        }
-        node.exprType = sym.type + '*'.repeat(sym.pointerDepth || 0);
-        node.symbol = sym;
-        return sym.type;
-      }
-      case 'AssignExpr': {
-        const rt = this.inferExprType(node.right, scope);
-        const lt = this.inferExprType(node.left, scope);
-        if (node.left.type === 'Identifier' && !scope.resolve(node.left.name)) {
-          // already reported by inferExprType on left
-        }
-        if (rt && lt && this.needsConversion(rt, lt)) {
-          this.conversions.push({
-            variable: node.left.type === 'Identifier' ? node.left.name : '<expr>',
-            from: rt,
-            to: lt,
-            line: node.right.line,
-            col: node.right.col,
-          });
-        }
-        node.exprType = lt;
-        return lt;
-      }
-      case 'BinaryExpr': {
-        const lt = this.inferExprType(node.left, scope);
-        const rt = this.inferExprType(node.right, scope);
-        if (['<', '>', '<=', '>=', '==', '!=', '&&', '||'].includes(node.operator)) {
-          node.exprType = 'int';
-          return 'int';
-        }
-        const lb = baseTypeOf(lt),
-          rb = baseTypeOf(rt);
-        const result = (TYPE_RANK[lb] || 0) >= (TYPE_RANK[rb] || 0) ? lb : rb;
-        if (lb !== rb && TYPE_RANK[lb] && TYPE_RANK[rb]) {
-          const weaker = TYPE_RANK[lb] < TYPE_RANK[rb] ? 'left' : 'right';
-          this.conversions.push({
-            variable: `<${weaker} operand of '${node.operator}'>`,
-            from: weaker === 'left' ? lt : rt,
-            to: result,
-            line: node.line,
-            col: node.col,
-          });
-        }
-        node.exprType = result;
-        return result;
-      }
-      case 'UnaryExpr': {
-        const t = this.inferExprType(node.operand, scope);
-        if (node.operator === '&') {
-          node.exprType = (t || 'int') + '*';
-          return node.exprType;
-        }
-        if (node.operator === '*') {
-          node.exprType = (t || 'int').replace(/\*$/, '');
-          return node.exprType;
-        }
-        if (node.operator === '!') {
-          node.exprType = 'int';
-          return 'int';
-        }
-        node.exprType = t;
-        return t;
-      }
-      case 'UpdateExpr': {
-        const t = this.inferExprType(node.operand, scope);
-        node.exprType = t;
-        return t;
-      }
-      case 'IndexExpr': {
-        const at = this.inferExprType(node.array, scope);
-        this.inferExprType(node.index, scope);
-        node.exprType = (at || 'int').replace(/\*$/, '');
-        return node.exprType;
-      }
-      case 'MemberExpr': {
-        this.inferExprType(node.object, scope);
-        node.exprType = 'int';
-        return 'int';
-      }
-      case 'CallExpr': {
-        const name = node.callee.type === 'Identifier' ? node.callee.name : null;
-        for (const a of node.args) this.inferExprType(a, scope);
-        if (name) {
-          const sym = this.global.resolve(name);
-          const KNOWN_LIB = new Set([
-            'printf',
-            'scanf',
-            'malloc',
-            'free',
-            'strlen',
-            'strcpy',
-            'strcmp',
-            'sqrt',
-            'pow',
-            'abs',
-            'puts',
-            'gets',
-          ]);
-          if (!sym && !KNOWN_LIB.has(name)) {
-            this.error(`Implicit declaration of function '${name}'`, node.line, node.col);
-          } else if (sym && sym.kind === 'function') {
-            if (sym.params.length > 0 && node.args.length !== sym.params.length) {
-              this.error(
-                `Function '${name}' expects ${sym.params.length} argument(s) but ${node.args.length} given`,
-                node.line,
-                node.col
-              );
-            }
+        case 'FloatLiteral':
+          node.exprType = 'float';
+          return 'float';
+        case 'CharLiteral':
+          node.exprType = 'char';
+          return 'char';
+        case 'StringLiteral':
+          node.exprType = 'char*';
+          return 'char*';
+        case 'Identifier': {
+          const sym = scope.resolve(node.name);
+          if (!sym) {
+            this.error(`Variable '${node.name}' is not declared`, node.line, node.col);
+            node.exprType = 'int';
+            return 'int';
           }
-          node.exprType = sym && sym.kind === 'function' ? sym.type : 'int';
-        } else node.exprType = 'int';
-        return node.exprType;
-      }
-      default:
-        return null;
+          node.exprType = sym.type + '*'.repeat(sym.pointerDepth || 0);
+          node.symbol = sym;
+          return sym.type;
+        }
+        case 'AssignExpr': {
+          const rt = this.inferExprType(node.right, scope);
+          const lt = this.inferExprType(node.left, scope);
+          if (node.left.type === 'Identifier' && !scope.resolve(node.left.name)) {
+            // already reported by inferExprType on left
+          }
+          if (rt && lt && this.needsConversion(rt, lt)) {
+            this.conversions.push({
+              variable: node.left.type === 'Identifier' ? node.left.name : '<expr>',
+              from: rt,
+              to: lt,
+              line: node.right.line,
+              col: node.right.col,
+            });
+          }
+          node.exprType = lt;
+          return lt;
+        }
+        case 'BinaryExpr': {
+          const lt = this.inferExprType(node.left, scope);
+          const rt = this.inferExprType(node.right, scope);
+          if (['<', '>', '<=', '>=', '==', '!=', '&&', '||'].includes(node.operator)) {
+            node.exprType = 'int';
+            return 'int';
+          }
+          const lb = baseTypeOf(lt),
+            rb = baseTypeOf(rt);
+          const result = (TYPE_RANK[lb] || 0) >= (TYPE_RANK[rb] || 0) ? lb : rb;
+          if (lb !== rb && TYPE_RANK[lb] && TYPE_RANK[rb]) {
+            const weaker = TYPE_RANK[lb] < TYPE_RANK[rb] ? 'left' : 'right';
+            this.conversions.push({
+              variable: `<${weaker} operand of '${node.operator}'>`,
+              from: weaker === 'left' ? lt : rt,
+              to: result,
+              line: node.line,
+              col: node.col,
+            });
+          }
+          node.exprType = result;
+          return result;
+        }
+        case 'UnaryExpr': {
+          const t = this.inferExprType(node.operand, scope);
+          if (node.operator === '&') {
+            node.exprType = (t || 'int') + '*';
+            return node.exprType;
+          }
+          if (node.operator === '*') {
+            node.exprType = (t || 'int').replace(/\*$/, '');
+            return node.exprType;
+          }
+          if (node.operator === '!') {
+            node.exprType = 'int';
+            return 'int';
+          }
+          node.exprType = t;
+          return t;
+        }
+        case 'UpdateExpr': {
+          const t = this.inferExprType(node.operand, scope);
+          node.exprType = t;
+          return t;
+        }
+        case 'IndexExpr': {
+          const at = this.inferExprType(node.array, scope);
+          this.inferExprType(node.index, scope);
+          node.exprType = (at || 'int').replace(/\*$/, '');
+          return node.exprType;
+        }
+        case 'MemberExpr': {
+          this.inferExprType(node.object, scope);
+          node.exprType = 'int';
+          return 'int';
+        }
+        case 'CallExpr': {
+          const name = node.callee.type === 'Identifier' ? node.callee.name : null;
+          for (const a of node.args) this.inferExprType(a, scope);
+          if (name) {
+            const sym = this.global.resolve(name);
+            const KNOWN_LIB = new Set([
+              'printf',
+              'scanf',
+              'malloc',
+              'free',
+              'strlen',
+              'strcpy',
+              'strcmp',
+              'sqrt',
+              'pow',
+              'abs',
+              'puts',
+              'gets',
+            ]);
+            if (!sym && !KNOWN_LIB.has(name)) {
+              this.error(`Implicit declaration of function '${name}'`, node.line, node.col);
+            } else if (sym && sym.kind === 'function') {
+              if (sym.params.length > 0 && node.args.length !== sym.params.length) {
+                this.error(
+                  `Function '${name}' expects ${sym.params.length} argument(s) but ${node.args.length} given`,
+                  node.line,
+                  node.col
+                );
+              }
+            }
+            node.exprType = sym && sym.kind === 'function' ? sym.type : 'int';
+          } else node.exprType = 'int';
+          return node.exprType;
+        }
+        default:
+          return null;
       }
     }
   }
@@ -1510,219 +1510,219 @@
 
     genStmt(node) {
       switch (node.type) {
-      case 'CompoundStatement':
-        for (const s of node.children) this.genStmt(s);
-        break;
-      case 'Declaration':
-        for (const d of node.declarators) {
-          if (d.init && d.init.type !== 'InitList') {
-            const v = this.genExpr(d.init);
-            this.emit('ASSIGN', v, null, d.name);
-          } else if (d.init && d.init.type === 'InitList') {
-            d.init.elements.forEach((el, idx) => {
-              const v = this.genExpr(el);
-              this.emit('ARR_STORE', v, String(idx), d.name);
-            });
+        case 'CompoundStatement':
+          for (const s of node.children) this.genStmt(s);
+          break;
+        case 'Declaration':
+          for (const d of node.declarators) {
+            if (d.init && d.init.type !== 'InitList') {
+              const v = this.genExpr(d.init);
+              this.emit('ASSIGN', v, null, d.name);
+            } else if (d.init && d.init.type === 'InitList') {
+              d.init.elements.forEach((el, idx) => {
+                const v = this.genExpr(el);
+                this.emit('ARR_STORE', v, String(idx), d.name);
+              });
+            }
           }
+          break;
+        case 'ExprStatement':
+          this.genExpr(node.expr);
+          break;
+        case 'IfStatement': {
+          const c = this.genExpr(node.condition);
+          const Lfalse = this.newLabel();
+          this.emit('IF_FALSE', c, null, Lfalse);
+          this.genStmt(node.thenBranch);
+          if (node.elseBranch) {
+            const Lend = this.newLabel();
+            this.emit('GOTO', null, null, Lend);
+            this.emit('LABEL', null, null, Lfalse);
+            this.genStmt(node.elseBranch);
+            this.emit('LABEL', null, null, Lend);
+          } else {
+            this.emit('LABEL', null, null, Lfalse);
+          }
+          break;
         }
-        break;
-      case 'ExprStatement':
-        this.genExpr(node.expr);
-        break;
-      case 'IfStatement': {
-        const c = this.genExpr(node.condition);
-        const Lfalse = this.newLabel();
-        this.emit('IF_FALSE', c, null, Lfalse);
-        this.genStmt(node.thenBranch);
-        if (node.elseBranch) {
-          const Lend = this.newLabel();
-          this.emit('GOTO', null, null, Lend);
-          this.emit('LABEL', null, null, Lfalse);
-          this.genStmt(node.elseBranch);
-          this.emit('LABEL', null, null, Lend);
-        } else {
-          this.emit('LABEL', null, null, Lfalse);
-        }
-        break;
-      }
-      case 'WhileStatement': {
-        const Lstart = this.newLabel(),
-          Lend = this.newLabel();
-        const prevBreak = this.breakLabel,
-          prevCont = this.continueLabel;
-        this.breakLabel = Lend;
-        this.continueLabel = Lstart;
-        this.emit('LABEL', null, null, Lstart);
-        const c = this.genExpr(node.condition);
-        this.emit('IF_FALSE', c, null, Lend);
-        this.genStmt(node.body);
-        this.emit('GOTO', null, null, Lstart);
-        this.emit('LABEL', null, null, Lend);
-        this.breakLabel = prevBreak;
-        this.continueLabel = prevCont;
-        break;
-      }
-      case 'DoWhileStatement': {
-        const Lstart = this.newLabel(),
-          Lend = this.newLabel(),
-          Lcont = this.newLabel();
-        const prevBreak = this.breakLabel,
-          prevCont = this.continueLabel;
-        this.breakLabel = Lend;
-        this.continueLabel = Lcont;
-        this.emit('LABEL', null, null, Lstart);
-        this.genStmt(node.body);
-        this.emit('LABEL', null, null, Lcont);
-        const c = this.genExpr(node.condition);
-        this.emit('IF_TRUE', c, null, Lstart);
-        this.emit('LABEL', null, null, Lend);
-        this.breakLabel = prevBreak;
-        this.continueLabel = prevCont;
-        break;
-      }
-      case 'ForStatement': {
-        if (node.init)
-          this.genStmt(
-            node.init.type === 'Declaration'
-              ? node.init
-              : { type: 'ExprStatement', expr: node.init.expr }
-          );
-        const Lstart = this.newLabel(),
-          Lend = this.newLabel(),
-          Lcont = this.newLabel();
-        const prevBreak = this.breakLabel,
-          prevCont = this.continueLabel;
-        this.breakLabel = Lend;
-        this.continueLabel = Lcont;
-        this.emit('LABEL', null, null, Lstart);
-        if (node.condition) {
+        case 'WhileStatement': {
+          const Lstart = this.newLabel(),
+            Lend = this.newLabel();
+          const prevBreak = this.breakLabel,
+            prevCont = this.continueLabel;
+          this.breakLabel = Lend;
+          this.continueLabel = Lstart;
+          this.emit('LABEL', null, null, Lstart);
           const c = this.genExpr(node.condition);
           this.emit('IF_FALSE', c, null, Lend);
+          this.genStmt(node.body);
+          this.emit('GOTO', null, null, Lstart);
+          this.emit('LABEL', null, null, Lend);
+          this.breakLabel = prevBreak;
+          this.continueLabel = prevCont;
+          break;
         }
-        this.genStmt(node.body);
-        this.emit('LABEL', null, null, Lcont);
-        if (node.update) this.genExpr(node.update);
-        this.emit('GOTO', null, null, Lstart);
-        this.emit('LABEL', null, null, Lend);
-        this.breakLabel = prevBreak;
-        this.continueLabel = prevCont;
-        break;
-      }
-      case 'ReturnStatement': {
-        const v = node.value ? this.genExpr(node.value) : null;
-        this.emit('RETURN', v, null, null);
-        break;
-      }
-      case 'BreakStatement':
-        this.emit('GOTO', null, null, this.breakLabel);
-        break;
-      case 'ContinueStatement':
-        this.emit('GOTO', null, null, this.continueLabel);
-        break;
-      case 'EmptyStatement':
-        break;
+        case 'DoWhileStatement': {
+          const Lstart = this.newLabel(),
+            Lend = this.newLabel(),
+            Lcont = this.newLabel();
+          const prevBreak = this.breakLabel,
+            prevCont = this.continueLabel;
+          this.breakLabel = Lend;
+          this.continueLabel = Lcont;
+          this.emit('LABEL', null, null, Lstart);
+          this.genStmt(node.body);
+          this.emit('LABEL', null, null, Lcont);
+          const c = this.genExpr(node.condition);
+          this.emit('IF_TRUE', c, null, Lstart);
+          this.emit('LABEL', null, null, Lend);
+          this.breakLabel = prevBreak;
+          this.continueLabel = prevCont;
+          break;
+        }
+        case 'ForStatement': {
+          if (node.init)
+            this.genStmt(
+              node.init.type === 'Declaration'
+                ? node.init
+                : { type: 'ExprStatement', expr: node.init.expr }
+            );
+          const Lstart = this.newLabel(),
+            Lend = this.newLabel(),
+            Lcont = this.newLabel();
+          const prevBreak = this.breakLabel,
+            prevCont = this.continueLabel;
+          this.breakLabel = Lend;
+          this.continueLabel = Lcont;
+          this.emit('LABEL', null, null, Lstart);
+          if (node.condition) {
+            const c = this.genExpr(node.condition);
+            this.emit('IF_FALSE', c, null, Lend);
+          }
+          this.genStmt(node.body);
+          this.emit('LABEL', null, null, Lcont);
+          if (node.update) this.genExpr(node.update);
+          this.emit('GOTO', null, null, Lstart);
+          this.emit('LABEL', null, null, Lend);
+          this.breakLabel = prevBreak;
+          this.continueLabel = prevCont;
+          break;
+        }
+        case 'ReturnStatement': {
+          const v = node.value ? this.genExpr(node.value) : null;
+          this.emit('RETURN', v, null, null);
+          break;
+        }
+        case 'BreakStatement':
+          this.emit('GOTO', null, null, this.breakLabel);
+          break;
+        case 'ContinueStatement':
+          this.emit('GOTO', null, null, this.continueLabel);
+          break;
+        case 'EmptyStatement':
+          break;
       }
     }
 
     genExpr(node) {
       switch (node.type) {
-      case 'IntLiteral':
-        return String(node.value);
-      case 'FloatLiteral':
-        return String(node.value);
-      case 'CharLiteral':
-        return `'${node.value}'`;
-      case 'StringLiteral':
-        return `"${node.value}"`;
-      case 'Identifier':
-        return node.name;
-      case 'AssignExpr': {
-        let rhs;
-        if (node.operator === '=') rhs = this.genExpr(node.right);
-        else {
-          const op = node.operator[0];
-          const rv = this.genExpr(node.right);
-          const t = this.newTemp();
-          this.emit(opName(op), this.lvalStr(node.left), rv, t);
-          rhs = t;
-        }
-        if (node.left.type === 'Identifier') {
-          this.emit('ASSIGN', rhs, null, node.left.name);
-          return node.left.name;
-        } else if (node.left.type === 'IndexExpr') {
-          const idx = this.genExpr(node.left.index);
-          this.emit('ARR_STORE', rhs, idx, this.baseName(node.left.array));
+        case 'IntLiteral':
+          return String(node.value);
+        case 'FloatLiteral':
+          return String(node.value);
+        case 'CharLiteral':
+          return `'${node.value}'`;
+        case 'StringLiteral':
+          return `"${node.value}"`;
+        case 'Identifier':
+          return node.name;
+        case 'AssignExpr': {
+          let rhs;
+          if (node.operator === '=') rhs = this.genExpr(node.right);
+          else {
+            const op = node.operator[0];
+            const rv = this.genExpr(node.right);
+            const t = this.newTemp();
+            this.emit(opName(op), this.lvalStr(node.left), rv, t);
+            rhs = t;
+          }
+          if (node.left.type === 'Identifier') {
+            this.emit('ASSIGN', rhs, null, node.left.name);
+            return node.left.name;
+          } else if (node.left.type === 'IndexExpr') {
+            const idx = this.genExpr(node.left.index);
+            this.emit('ARR_STORE', rhs, idx, this.baseName(node.left.array));
+            return rhs;
+          } else if (node.left.type === 'UnaryExpr' && node.left.operator === '*') {
+            const ptr = this.genExpr(node.left.operand);
+            this.emit('PTR_STORE', rhs, null, ptr);
+            return rhs;
+          }
           return rhs;
-        } else if (node.left.type === 'UnaryExpr' && node.left.operator === '*') {
-          const ptr = this.genExpr(node.left.operand);
-          this.emit('PTR_STORE', rhs, null, ptr);
-          return rhs;
         }
-        return rhs;
-      }
-      case 'BinaryExpr': {
-        const l = this.genExpr(node.left);
-        const r = this.genExpr(node.right);
-        const t = this.newTemp();
-        this.emit(opName(node.operator), l, r, t);
-        return t;
-      }
-      case 'UnaryExpr': {
-        if (node.operator === '&') {
+        case 'BinaryExpr': {
+          const l = this.genExpr(node.left);
+          const r = this.genExpr(node.right);
           const t = this.newTemp();
-          this.emit('ADDR_OF', this.baseName(node.operand), null, t);
+          this.emit(opName(node.operator), l, r, t);
           return t;
         }
-        if (node.operator === '*') {
-          const p = this.genExpr(node.operand);
+        case 'UnaryExpr': {
+          if (node.operator === '&') {
+            const t = this.newTemp();
+            this.emit('ADDR_OF', this.baseName(node.operand), null, t);
+            return t;
+          }
+          if (node.operator === '*') {
+            const p = this.genExpr(node.operand);
+            const t = this.newTemp();
+            this.emit('PTR_LOAD', p, null, t);
+            return t;
+          }
+          const v = this.genExpr(node.operand);
           const t = this.newTemp();
-          this.emit('PTR_LOAD', p, null, t);
+          this.emit(
+            node.operator === '-' ? 'NEG' : node.operator === '!' ? 'NOT' : 'BNOT',
+            v,
+            null,
+            t
+          );
           return t;
         }
-        const v = this.genExpr(node.operand);
-        const t = this.newTemp();
-        this.emit(
-          node.operator === '-' ? 'NEG' : node.operator === '!' ? 'NOT' : 'BNOT',
-          v,
-          null,
-          t
-        );
-        return t;
-      }
-      case 'UpdateExpr': {
-        const name = this.baseName(node.operand);
-        const t = this.newTemp();
-        if (node.prefix) {
-          this.emit(node.operator === '++' ? 'ADD' : 'SUB', name, '1', name);
-          return name;
-        } else {
-          this.emit('ASSIGN', name, null, t);
-          this.emit(node.operator === '++' ? 'ADD' : 'SUB', name, '1', name);
+        case 'UpdateExpr': {
+          const name = this.baseName(node.operand);
+          const t = this.newTemp();
+          if (node.prefix) {
+            this.emit(node.operator === '++' ? 'ADD' : 'SUB', name, '1', name);
+            return name;
+          } else {
+            this.emit('ASSIGN', name, null, t);
+            this.emit(node.operator === '++' ? 'ADD' : 'SUB', name, '1', name);
+            return t;
+          }
+        }
+        case 'IndexExpr': {
+          const idx = this.genExpr(node.index);
+          const t = this.newTemp();
+          this.emit('ARR_LOAD', this.baseName(node.array), idx, t);
           return t;
         }
-      }
-      case 'IndexExpr': {
-        const idx = this.genExpr(node.index);
-        const t = this.newTemp();
-        this.emit('ARR_LOAD', this.baseName(node.array), idx, t);
-        return t;
-      }
-      case 'MemberExpr': {
-        const obj = this.genExpr(node.object);
-        const t = this.newTemp();
-        this.emit('MEMBER_LOAD', obj, node.property, t);
-        return t;
-      }
-      case 'CallExpr': {
-        const argTemps = node.args.map(a => this.genExpr(a));
-        for (const a of argTemps) this.emit('PARAM', a, null, null);
-        const name = node.callee.type === 'Identifier' ? node.callee.name : '?';
-        const t = this.newTemp();
-        this.emit('CALL', name, String(argTemps.length), t);
-        return t;
-      }
-      default:
-        return '?';
+        case 'MemberExpr': {
+          const obj = this.genExpr(node.object);
+          const t = this.newTemp();
+          this.emit('MEMBER_LOAD', obj, node.property, t);
+          return t;
+        }
+        case 'CallExpr': {
+          const argTemps = node.args.map(a => this.genExpr(a));
+          for (const a of argTemps) this.emit('PARAM', a, null, null);
+          const name = node.callee.type === 'Identifier' ? node.callee.name : '?';
+          const t = this.newTemp();
+          this.emit('CALL', name, String(argTemps.length), t);
+          return t;
+        }
+        default:
+          return '?';
       }
     }
     lvalStr(node) {
@@ -2082,140 +2082,140 @@
 
     for (const ins of irCode) {
       switch (ins.op) {
-      case 'FUNC_BEGIN':
-        asm.push({ op: '; ---', args: [`function ${ins.arg1}`] });
-        break;
-      case 'FUNC_END':
-        asm.push({ op: '; ---', args: [`end ${ins.arg1}`] });
-        break;
-      case 'ASSIGN': {
-        const r = loadOperand(ins.arg1);
-        const f = isFloatVal(ins.arg1) || isFloatVal(ins.result);
-        asm.push({ op: f ? 'STF' : 'ST', args: [ins.result, r] });
-        break;
-      }
-      case 'ADD':
-      case 'SUB':
-      case 'MUL':
-      case 'DIV':
-      case 'MOD': {
-        const r1 = loadOperand(ins.arg1);
-        const r2 = loadOperand(ins.arg2);
-        const rd = newReg();
-        const f = isFloatVal(ins.arg1) || isFloatVal(ins.arg2);
-        const map = {
-          ADD: f ? 'ADDF' : 'ADD',
-          SUB: f ? 'SUBF' : 'SUB',
-          MUL: f ? 'MULF' : 'MUL',
-          DIV: f ? 'DIVF' : 'DIV',
-          MOD: 'MOD',
-        };
-        asm.push({ op: map[ins.op], args: [rd, r1, r2] });
-        asm.push({ op: f ? 'STF' : 'ST', args: [ins.result, rd] });
-        break;
-      }
-      case 'LT':
-      case 'GT':
-      case 'LE':
-      case 'GE':
-      case 'EQ':
-      case 'NE': {
-        const r1 = loadOperand(ins.arg1);
-        const r2 = loadOperand(ins.arg2);
-        const rd = newReg();
-        asm.push({ op: 'CMP', args: [rd, r1, r2, symbolOf(ins.op)] });
-        asm.push({ op: 'ST', args: [ins.result, rd] });
-        break;
-      }
-      case 'NEG': {
-        const r1 = loadOperand(ins.arg1);
-        const rd = newReg();
-        asm.push({ op: 'NEG', args: [rd, r1] });
-        asm.push({ op: 'ST', args: [ins.result, rd] });
-        break;
-      }
-      case 'NOT':
-      case 'BNOT': {
-        const r1 = loadOperand(ins.arg1);
-        const rd = newReg();
-        asm.push({ op: 'NOT', args: [rd, r1] });
-        asm.push({ op: 'ST', args: [ins.result, rd] });
-        break;
-      }
-      case 'LABEL':
-        asm.push({ op: 'LABEL', args: [ins.result] });
-        break;
-      case 'GOTO':
-        asm.push({ op: 'JMP', args: [ins.result] });
-        break;
-      case 'IF_FALSE': {
-        const r = loadOperand(ins.arg1);
-        asm.push({ op: 'JZ', args: [r, ins.result] });
-        break;
-      }
-      case 'IF_TRUE': {
-        const r = loadOperand(ins.arg1);
-        asm.push({ op: 'JNZ', args: [r, ins.result] });
-        break;
-      }
-      case 'PARAM': {
-        const r = loadOperand(ins.arg1);
-        asm.push({ op: 'PARAM', args: [r] });
-        break;
-      }
-      case 'CALL': {
-        const rd = newReg();
-        asm.push({ op: 'CALL', args: [ins.arg1, ins.arg2, rd] });
-        if (ins.result) asm.push({ op: 'ST', args: [ins.result, rd] });
-        break;
-      }
-      case 'RETURN': {
-        if (ins.arg1) {
+        case 'FUNC_BEGIN':
+          asm.push({ op: '; ---', args: [`function ${ins.arg1}`] });
+          break;
+        case 'FUNC_END':
+          asm.push({ op: '; ---', args: [`end ${ins.arg1}`] });
+          break;
+        case 'ASSIGN': {
           const r = loadOperand(ins.arg1);
-          asm.push({ op: 'RET', args: [r] });
-        } else asm.push({ op: 'RET', args: [] });
-        break;
-      }
-      case 'ARR_LOAD': {
-        const rd = newReg();
-        const ridx = loadOperand(ins.arg2);
-        asm.push({ op: 'LDA', args: [rd, ins.arg1, ridx] });
-        asm.push({ op: 'ST', args: [ins.result, rd] });
-        break;
-      }
-      case 'ARR_STORE': {
-        const r = loadOperand(ins.arg1);
-        const ridx = loadOperand(ins.arg2);
-        asm.push({ op: 'STA', args: [ins.result, ridx, r] });
-        break;
-      }
-      case 'ADDR_OF': {
-        const rd = newReg();
-        asm.push({ op: 'LEA', args: [rd, ins.arg1] });
-        asm.push({ op: 'ST', args: [ins.result, rd] });
-        break;
-      }
-      case 'PTR_LOAD': {
-        const rp = loadOperand(ins.arg1);
-        const rd = newReg();
-        asm.push({ op: 'LDP', args: [rd, rp] });
-        asm.push({ op: 'ST', args: [ins.result, rd] });
-        break;
-      }
-      case 'PTR_STORE': {
-        const r = loadOperand(ins.arg1);
-        const rp = loadOperand(ins.result);
-        asm.push({ op: 'STP', args: [rp, r] });
-        break;
-      }
-      case 'MEMBER_LOAD': {
-        const rd = newReg();
-        asm.push({ op: 'LDM', args: [rd, ins.arg1, ins.arg2] });
-        asm.push({ op: 'ST', args: [ins.result, rd] });
-        break;
-      }
-      default:
-        break;
+          const f = isFloatVal(ins.arg1) || isFloatVal(ins.result);
+          asm.push({ op: f ? 'STF' : 'ST', args: [ins.result, r] });
+          break;
+        }
+        case 'ADD':
+        case 'SUB':
+        case 'MUL':
+        case 'DIV':
+        case 'MOD': {
+          const r1 = loadOperand(ins.arg1);
+          const r2 = loadOperand(ins.arg2);
+          const rd = newReg();
+          const f = isFloatVal(ins.arg1) || isFloatVal(ins.arg2);
+          const map = {
+            ADD: f ? 'ADDF' : 'ADD',
+            SUB: f ? 'SUBF' : 'SUB',
+            MUL: f ? 'MULF' : 'MUL',
+            DIV: f ? 'DIVF' : 'DIV',
+            MOD: 'MOD',
+          };
+          asm.push({ op: map[ins.op], args: [rd, r1, r2] });
+          asm.push({ op: f ? 'STF' : 'ST', args: [ins.result, rd] });
+          break;
+        }
+        case 'LT':
+        case 'GT':
+        case 'LE':
+        case 'GE':
+        case 'EQ':
+        case 'NE': {
+          const r1 = loadOperand(ins.arg1);
+          const r2 = loadOperand(ins.arg2);
+          const rd = newReg();
+          asm.push({ op: 'CMP', args: [rd, r1, r2, symbolOf(ins.op)] });
+          asm.push({ op: 'ST', args: [ins.result, rd] });
+          break;
+        }
+        case 'NEG': {
+          const r1 = loadOperand(ins.arg1);
+          const rd = newReg();
+          asm.push({ op: 'NEG', args: [rd, r1] });
+          asm.push({ op: 'ST', args: [ins.result, rd] });
+          break;
+        }
+        case 'NOT':
+        case 'BNOT': {
+          const r1 = loadOperand(ins.arg1);
+          const rd = newReg();
+          asm.push({ op: 'NOT', args: [rd, r1] });
+          asm.push({ op: 'ST', args: [ins.result, rd] });
+          break;
+        }
+        case 'LABEL':
+          asm.push({ op: 'LABEL', args: [ins.result] });
+          break;
+        case 'GOTO':
+          asm.push({ op: 'JMP', args: [ins.result] });
+          break;
+        case 'IF_FALSE': {
+          const r = loadOperand(ins.arg1);
+          asm.push({ op: 'JZ', args: [r, ins.result] });
+          break;
+        }
+        case 'IF_TRUE': {
+          const r = loadOperand(ins.arg1);
+          asm.push({ op: 'JNZ', args: [r, ins.result] });
+          break;
+        }
+        case 'PARAM': {
+          const r = loadOperand(ins.arg1);
+          asm.push({ op: 'PARAM', args: [r] });
+          break;
+        }
+        case 'CALL': {
+          const rd = newReg();
+          asm.push({ op: 'CALL', args: [ins.arg1, ins.arg2, rd] });
+          if (ins.result) asm.push({ op: 'ST', args: [ins.result, rd] });
+          break;
+        }
+        case 'RETURN': {
+          if (ins.arg1) {
+            const r = loadOperand(ins.arg1);
+            asm.push({ op: 'RET', args: [r] });
+          } else asm.push({ op: 'RET', args: [] });
+          break;
+        }
+        case 'ARR_LOAD': {
+          const rd = newReg();
+          const ridx = loadOperand(ins.arg2);
+          asm.push({ op: 'LDA', args: [rd, ins.arg1, ridx] });
+          asm.push({ op: 'ST', args: [ins.result, rd] });
+          break;
+        }
+        case 'ARR_STORE': {
+          const r = loadOperand(ins.arg1);
+          const ridx = loadOperand(ins.arg2);
+          asm.push({ op: 'STA', args: [ins.result, ridx, r] });
+          break;
+        }
+        case 'ADDR_OF': {
+          const rd = newReg();
+          asm.push({ op: 'LEA', args: [rd, ins.arg1] });
+          asm.push({ op: 'ST', args: [ins.result, rd] });
+          break;
+        }
+        case 'PTR_LOAD': {
+          const rp = loadOperand(ins.arg1);
+          const rd = newReg();
+          asm.push({ op: 'LDP', args: [rd, rp] });
+          asm.push({ op: 'ST', args: [ins.result, rd] });
+          break;
+        }
+        case 'PTR_STORE': {
+          const r = loadOperand(ins.arg1);
+          const rp = loadOperand(ins.result);
+          asm.push({ op: 'STP', args: [rp, r] });
+          break;
+        }
+        case 'MEMBER_LOAD': {
+          const rd = newReg();
+          asm.push({ op: 'LDM', args: [rd, ins.arg1, ins.arg2] });
+          asm.push({ op: 'ST', args: [ins.result, rd] });
+          break;
+        }
+        default:
+          break;
       }
     }
     return asm.map((a, idx) => ({ index: idx, op: a.op, args: a.args }));
