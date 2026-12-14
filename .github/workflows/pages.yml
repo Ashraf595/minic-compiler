@@ -28,9 +28,9 @@ jobs:
           # Create a build directory
           mkdir -p ./build
 
-          # Copy the web UI and compiler from the root directory
-          cp ../../index.html ./build/
-          cp ../../compiler.js ./build/
+          # Copy the web UI and compiler from repo root
+          cp index.html ./build/
+          cp compiler.js ./build/
 
           # Verify files
           ls -la ./build/
